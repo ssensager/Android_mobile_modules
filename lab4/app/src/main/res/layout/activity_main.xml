@@ -51,6 +51,16 @@
             </LinearLayout>
 
             <ImageButton
+                android:id="@+id/btnOpenStorage"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_open_storage"
+                android:padding="12dp"
+                android:src="@drawable/ic_folder"
+                app:tint="@color/color_primary" />
+
+            <ImageButton
                 android:id="@+id/btnToggleLayout"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

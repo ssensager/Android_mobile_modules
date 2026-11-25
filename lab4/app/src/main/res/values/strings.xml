@@ -76,6 +76,15 @@
     <!-- Просмотр фото -->
     <string name="zoom_gesture_hint">Сведите или разведите пальцы · двойной тап — масштаб</string>
 
+    <!-- Хранилище сжатых изображений -->
+    <string name="action_open_storage">Хранилище фото</string>
+    <string name="storage_title">Хранилище сжатых фото</string>
+    <string name="storage_summary_format">Файлов: %1$d · всего %2$d КБ (JPEG 80%%, ≤ 1024 px)</string>
+    <string name="storage_file_meta_format">%1$d КБ · %2$d×%3$d px</string>
+    <string name="storage_open_external">Открыть</string>
+    <string name="storage_open_error">Нет приложения для открытия изображения</string>
+    <string name="storage_empty">В локальной папке files/images пока нет сжатых фотографий.</string>
+
     <!-- Варианты освещения -->
     <string-array name="light_options">
         <item>Яркий рассеянный</item>

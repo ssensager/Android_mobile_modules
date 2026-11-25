@@ -180,6 +180,11 @@ public class MainActivity extends AppCompatActivity implements PlantAdapter.OnPl
             updateLayoutToggleIcon();
             applyLayoutManager(true);
         });
+
+        findViewById(R.id.btnOpenStorage).setOnClickListener(v -> {
+            commitPendingDeletion();
+            startActivity(new Intent(this, ImageStorageActivity.class));
+        });
     }
 
     private void updateLayoutToggleIcon() {
