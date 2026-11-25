@@ -78,6 +78,31 @@
     <string name="rules_dialog_title">Правила несовместимости в базе</string>
     <string name="rules_dialog_close">Понятно</string>
 
+    <!-- Управление веществами и связями риска -->
+    <string name="rules_manager_title">Вещества и связи риска</string>
+    <string name="section_add_substance">Новое действующее вещество</string>
+    <string name="hint_new_substance_name">Название вещества (например, Варфарин)</string>
+    <string name="hint_new_substance_desc">Описание (необязательно)</string>
+    <string name="btn_add_substance">Добавить вещество</string>
+    <string name="default_substance_desc">Добавлено пользователем</string>
+    <string name="error_new_substance_empty">Введите название вещества</string>
+    <string name="error_substance_exists">Такое вещество уже есть в базе</string>
+    <string name="toast_substance_added">Вещество «%1$s» добавлено</string>
+
+    <string name="section_add_conflict_rule">Новая связь риска</string>
+    <string name="label_substance_a">Вещество A</string>
+    <string name="label_substance_b">Вещество B</string>
+    <string name="label_risk_level">Уровень риска</string>
+    <string name="hint_rule_title">Причина конфликта (например, Риск кровотечения)</string>
+    <string name="hint_rule_recommendation">Рекомендация (необязательно)</string>
+    <string name="btn_add_conflict_rule">Добавить связь риска</string>
+    <string name="default_rule_recommendation">Проконсультируйтесь с врачом перед совместным приёмом.</string>
+    <string name="error_need_two_substances">Для связи риска нужно минимум два вещества</string>
+    <string name="error_same_substances">Выберите два разных вещества</string>
+    <string name="error_rule_title_empty">Укажите причину конфликта</string>
+    <string name="toast_rule_added">Связь риска сохранена в базе</string>
+    <string name="rules_list_empty">Правил пока нет.</string>
+
     <string name="detail_title">Карточка препарата</string>
     <string name="detail_safe_desc">Этот препарат сейчас не конфликтует с остальными средствами в аптечке.</string>
     <string name="status_taken">Принято</string>

@@ -152,7 +152,7 @@ public class MainActivity extends AppCompatActivity {
         toolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.action_rules) {
-                showRulesReferenceDialog();
+                startActivity(new Intent(this, RulesManagerActivity.class));
                 return true;
             }
             if (id == R.id.action_notifications) {

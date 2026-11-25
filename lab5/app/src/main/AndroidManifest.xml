@@ -28,6 +28,11 @@
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />
 
+        <activity
+            android:name=".ui.RulesManagerActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
         <!-- Приёмник для кнопки «Принято» прямо из шторки уведомлений -->
         <receiver
             android:name=".notification.IntakeActionReceiver"

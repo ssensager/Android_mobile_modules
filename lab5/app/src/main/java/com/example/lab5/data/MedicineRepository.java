@@ -59,6 +59,24 @@ public class MedicineRepository {
         return conflictRuleDao.getAll();
     }
 
+    public void insertSubstance(@NonNull ActiveSubstance substance, @Nullable OnIdInsertedListener listener) {
+        executor.execute(() -> {
+            long id = substanceDao.insert(substance);
+            if (listener != null) {
+                listener.onInserted((int) id);
+            }
+        });
+    }
+
+    public void insertConflictRule(@NonNull ConflictRule rule, @Nullable OnIdInsertedListener listener) {
+        executor.execute(() -> {
+            long id = conflictRuleDao.insert(rule);
+            if (listener != null) {
+                listener.onInserted((int) id);
+            }
+        });
+    }
+
     public void insertMedicine(@NonNull Medicine medicine, @Nullable OnIdInsertedListener listener) {
         executor.execute(() -> {
             long id = medicineDao.insert(medicine);
