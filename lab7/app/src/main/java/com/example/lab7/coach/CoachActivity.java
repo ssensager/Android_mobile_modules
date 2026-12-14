@@ -39,6 +39,13 @@ public class CoachActivity extends AppCompatActivity {
         });
         MaterialToolbar bar = findViewById(R.id.coachBar);
         bar.setNavigationOnClickListener(v -> finish());
+        if (PhoneAccess.required()) {
+            bar.getMenu().add("Доступ к тренеру").setOnMenuItemClickListener(item -> {
+                askCode(null);
+                return true;
+            });
+            if (state == null && PhoneAccess.read(this).isEmpty()) askCode(null);
+        }
         bar.getMenu().add("Запланировать тренировку").setOnMenuItemClickListener(item -> {
             Planner.show(this);
             return true;
@@ -61,7 +68,7 @@ public class CoachActivity extends AppCompatActivity {
         findViewById(R.id.sendQuestion).setOnClickListener(v -> {
             String text = question.getText().toString().trim();
             if (text.isEmpty()) question.setError("Введите вопрос");
-            else model.send(text);
+            else withAccess(() -> model.send(text));
         });
         findViewById(R.id.retry).setOnClickListener(v -> model.send(model.pending));
         model.days.observe(this, days -> chat.notifyItemChanged(0));
@@ -81,6 +88,42 @@ public class CoachActivity extends AppCompatActivity {
             }
         });
         model.error.observe(this, ignored -> render());
+    }
+
+    private void withAccess(Runnable next) {
+        if (PhoneAccess.required() && PhoneAccess.read(this).isEmpty()) askCode(next);
+        else next.run();
+    }
+
+    private void askCode(Runnable next) {
+        EditText code = new EditText(this);
+        code.setHint("XXXXX-XXXXX-XXXXX-XXXXX");
+        code.setInputType(android.text.InputType.TYPE_CLASS_TEXT |
+                android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        code.setSingleLine();
+        code.setSaveEnabled(false);
+        LinearLayout form = new LinearLayout(this);
+        form.setPadding(dp(24), dp(12), dp(24), 0);
+        form.addView(code, new LinearLayout.LayoutParams(-1, -2));
+        var dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle("Доступ к тренеру")
+                .setMessage("Введите личный код из файла phone-code.txt на компьютере. Дневник доступен и без кода.")
+                .setView(form).setPositiveButton("Сохранить", null)
+                .setNegativeButton("Позже", null)
+                .setNeutralButton("Забыть код", (d,b) -> PhoneAccess.forget(this)).show();
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String value = PhoneAccess.normalize(code.getText().toString());
+            if (!value.matches("[A-Z2-9]{20}")) {
+                code.setError("Нужно 20 букв или цифр без учёта дефисов");
+                return;
+            }
+            if (!PhoneAccess.save(this, value)) {
+                code.setError("Код не удалось сохранить на устройстве");
+                return;
+            }
+            dialog.dismiss();
+            if (next != null) next.run();
+        });
     }
 
     private void render() {
@@ -139,7 +182,7 @@ public class CoachActivity extends AppCompatActivity {
                 if (turn.offline) {
                     plan.setText("Повторить запрос к модели");
                     plan.setEnabled(!Boolean.TRUE.equals(model.loading.getValue()));
-                    plan.setOnClickListener(v -> model.retry(turn));
+                    plan.setOnClickListener(v -> withAccess(() -> model.retry(turn)));
                 } else {
                     plan.setText("В календарь с рекомендацией");
                     plan.setOnClickListener(v -> Planner.show(CoachActivity.this, turn.answer));

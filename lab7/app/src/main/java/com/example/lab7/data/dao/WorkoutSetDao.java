@@ -22,6 +22,9 @@ public interface WorkoutSetDao {
     @Insert
     long insert(WorkoutSet workoutSet);
 
+    @Insert
+    void insertAll(List<WorkoutSet> workoutSets);
+
     @Delete
     void delete(WorkoutSet workoutSet);
 
@@ -58,7 +61,7 @@ public interface WorkoutSetDao {
             "e.name AS equipmentName, e.muscleGroup AS muscleGroup " +
             "FROM workout_sets ws " +
             "INNER JOIN equipment e ON e.id = ws.equipmentId " +
-            "ORDER BY ws.weightKg DESC, ws.reps DESC, ws.dateMs DESC " +
+            "ORDER BY ws.weightKg DESC, ws.reps DESC, ws.dateMs DESC, ws.id DESC " +
             "LIMIT 1")
     LiveData<WorkoutSetWithEquipmentName> getBestOverallRecord();
 
@@ -90,6 +93,9 @@ public interface WorkoutSetDao {
 
     @Query("SELECT COUNT(*) FROM workout_sets WHERE dateMs < :thresholdMs")
     int countOlderThanSync(long thresholdMs);
+
+    @Query("SELECT COUNT(*) FROM workout_sets")
+    int countAllSync();
 
     @Query("DELETE FROM workout_sets WHERE dateMs < :thresholdMs")
     int deleteOlderThan(long thresholdMs);

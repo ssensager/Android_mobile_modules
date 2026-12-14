@@ -92,7 +92,6 @@ public class EquipmentDetailActivity extends AppCompatActivity {
 
     private void applyEdgeInsets() {
         View root = findViewById(R.id.rootDetail);
-        AppBarLayout appBar = findViewById(R.id.appBarDetail);
         ExtendedFloatingActionButton fab = findViewById(R.id.fabAddSet);
 
         final int baseFabBottom = ((ViewGroup.MarginLayoutParams) fab.getLayoutParams()).bottomMargin;
@@ -100,7 +99,7 @@ public class EquipmentDetailActivity extends AppCompatActivity {
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            appBar.setPadding(bars.left, bars.top, bars.right, 0);
+            toolbar.setPadding(bars.left, bars.top, bars.right, 0);
             rvSets.setPadding(
                     rvSets.getPaddingLeft(),
                     rvSets.getPaddingTop(),
@@ -129,6 +128,18 @@ public class EquipmentDetailActivity extends AppCompatActivity {
         adapter = new WorkoutSetAdapter(this::confirmDeleteSet);
         rvSets.setLayoutManager(new LinearLayoutManager(this));
         rvSets.setAdapter(adapter);
+
+        ExtendedFloatingActionButton fabAddSet = findViewById(R.id.fabAddSet);
+        rvSets.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@androidx.annotation.NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 12 && fabAddSet.isExtended()) {
+                    fabAddSet.shrink();
+                } else if (dy < -12 && !fabAddSet.isExtended()) {
+                    fabAddSet.extend();
+                }
+            }
+        });
     }
 
     private void observeViewModel() {

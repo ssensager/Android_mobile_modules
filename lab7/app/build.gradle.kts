@@ -19,7 +19,9 @@ android {
     defaultConfig {
         applicationId = "com.example.lab7"
         buildConfigField("String", "AI_URL", setting("AI_URL", "http://127.0.0.1:8080/v1/"))
-        buildConfigField("String", "AI_KEY", setting("AI_KEY", ""))
+        buildConfigField("String", "AI_CERT", setting("AI_CERT", ""))
+        buildConfigField("String", "AI_KEY", if (config.getProperty("AI_CERT").isNullOrBlank())
+            setting("AI_KEY", "") else "\"\"")
         buildConfigField("String", "AI_MODEL", setting("AI_MODEL", "local"))
         minSdk = 24
         targetSdk = 37

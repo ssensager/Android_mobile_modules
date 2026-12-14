@@ -98,15 +98,21 @@ public class CoachModel extends AndroidViewModel {
                 messages.add(new CoachApi.Message("user", journal + "Объём двух последних тренировочных дней (от нового к старому):\n" + facts
                         + "\nВопрос: " + question + (compare
                         ? " Назови только разницу суммарного объёма и задай уточняющий вопрос о цели тренировки." : "")));
-                active = CoachApi.create(BuildConfig.AI_URL, BuildConfig.AI_KEY)
+                String key = PhoneAccess.read(getApplication());
+                if (PhoneAccess.required() && key.isEmpty()) {
+                    fallback(question, replaceId, "Укажите код в меню «Доступ к тренеру».");
+                    return;
+                }
+                active = CoachApi.create(BuildConfig.AI_URL, key)
                         .complete(new CoachApi.Request(messages));
                 if (closed) return;
                 active.enqueue(new Callback<CoachApi.Reply>() {
                     @Override public void onResponse(Call<CoachApi.Reply> call, Response<CoachApi.Reply> r) {
                         if (closed) return;
                         if (!r.isSuccessful()) {
+                            if (r.code() == 401 && PhoneAccess.required()) PhoneAccess.forget(getApplication());
                             fallback(question, replaceId, switch (r.code()) {
-                                case 401, 403 -> "Сервис отклонил ключ доступа. Проверьте настройки подключения.";
+                                case 401, 403 -> "Проверьте код в меню «Доступ к тренеру».";
                                 case 429 -> "Лимит запросов исчерпан. Попробуйте позже.";
                                 case 404 -> "Проверьте адрес сервиса и имя модели.";
                                 default -> "Сервис временно недоступен. Попробуйте позже.";
