@@ -72,6 +72,7 @@ public class MainActivity extends AppCompatActivity {
 
     private MaterialCardView cardPrBanner;
     private TextView tvPrBannerDetails;
+    private MaterialButton btnLoadTestData;
 
     private TextInputEditText etSearch;
     private ChipGroup chipGroupMuscles;
@@ -122,6 +123,8 @@ public class MainActivity extends AppCompatActivity {
         tvBestRecord = findViewById(R.id.tvBestRecord);
         tvBestRecordName = findViewById(R.id.tvBestRecordName);
         progressChart = findViewById(R.id.progressChart);
+        btnLoadTestData = findViewById(R.id.btnLoadTestData);
+        btnLoadTestData.setOnClickListener(v -> confirmLoadTestData());
 
         cardPrBanner = findViewById(R.id.cardPrBanner);
         tvPrBannerDetails = findViewById(R.id.tvPrBannerDetails);
@@ -145,7 +148,7 @@ public class MainActivity extends AppCompatActivity {
      */
     private void applyEdgeInsets() {
         View root = findViewById(R.id.rootMain);
-        AppBarLayout appBar = findViewById(R.id.appBarMain);
+        MaterialToolbar toolbar = findViewById(R.id.toolbarMain);
         ExtendedFloatingActionButton fab = findViewById(R.id.fabAddEquipment);
 
         final int baseFabBottom = ((ViewGroup.MarginLayoutParams) fab.getLayoutParams()).bottomMargin;
@@ -153,7 +156,7 @@ public class MainActivity extends AppCompatActivity {
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            appBar.setPadding(bars.left, bars.top, bars.right, 0);
+            toolbar.setPadding(bars.left, bars.top, bars.right, 0);
             rvEquipment.setPadding(
                     rvEquipment.getPaddingLeft(),
                     rvEquipment.getPaddingTop(),
@@ -199,6 +202,18 @@ public class MainActivity extends AppCompatActivity {
         });
         rvEquipment.setLayoutManager(new LinearLayoutManager(this));
         rvEquipment.setAdapter(adapter);
+
+        ExtendedFloatingActionButton fabAddEquipment = findViewById(R.id.fabAddEquipment);
+        rvEquipment.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@androidx.annotation.NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 12 && fabAddEquipment.isExtended()) {
+                    fabAddEquipment.shrink();
+                } else if (dy < -12 && !fabAddEquipment.isExtended()) {
+                    fabAddEquipment.extend();
+                }
+            }
+        });
     }
 
     /**
@@ -285,6 +300,14 @@ public class MainActivity extends AppCompatActivity {
         });
 
         viewModel.getEquipmentList().observe(this, this::renderEquipmentList);
+
+        viewModel.isSeedingTestData().observe(this, seeding -> {
+            boolean inProgress = Boolean.TRUE.equals(seeding);
+            btnLoadTestData.setEnabled(!inProgress);
+            btnLoadTestData.setText(inProgress
+                    ? R.string.btn_load_test_data_loading
+                    : R.string.btn_load_test_data);
+        });
     }
 
     private void renderEquipmentList(List<EquipmentWithMaxSet> items) {
@@ -480,6 +503,42 @@ public class MainActivity extends AppCompatActivity {
         if (chipId == R.id.chipRetention90) return 90;
         if (chipId == R.id.chipRetention180) return 180;
         return 30;
+    }
+
+    /**
+     * Запрашиваю подтверждение и запускаю генерацию 10 500 тестовых подходов в фоновой транзакции.
+     */
+    private void confirmLoadTestData() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.test_data_confirm_title)
+                .setMessage(R.string.test_data_confirm_message)
+                .setNegativeButton(R.string.btn_cancel, null)
+                .setPositiveButton(R.string.btn_load_confirm, (d, which) ->
+                        viewModel.seedBulkTestData(new WorkoutRepository.OnBulkSeedCallback() {
+                            @Override
+                            public void onSuccess(WorkoutRepository.BulkSeedResult result) {
+                                Toast.makeText(
+                                        MainActivity.this,
+                                        getString(
+                                                R.string.test_data_done_toast,
+                                                result.addedSets,
+                                                result.elapsedMs,
+                                                result.totalSetsInDb
+                                        ),
+                                        Toast.LENGTH_LONG
+                                ).show();
+                            }
+
+                            @Override
+                            public void onError(String message) {
+                                Toast.makeText(
+                                        MainActivity.this,
+                                        getString(R.string.test_data_error_toast, message),
+                                        Toast.LENGTH_LONG
+                                ).show();
+                            }
+                        }))
+                .show();
     }
 
     /**

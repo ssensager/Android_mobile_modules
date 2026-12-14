@@ -17,14 +17,19 @@ import com.example.lab6.data.projection.WorkoutSetWithEquipmentName;
 import com.example.lab6.util.CsvExporter;
 import com.example.lab6.util.DateUtils;
 import com.example.lab6.util.PrDetector;
+import com.example.lab6.util.TestDataGenerator;
 import com.example.lab6.worker.CleanupWorker;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Репозиторий — единая точка доступа к базе данных и файловым операциям.
@@ -48,6 +53,26 @@ public class WorkoutRepository {
 
     public interface OnCleanupDoneCallback {
         void onDone(CleanupWorker.CleanupResult result);
+    }
+
+    public static class BulkSeedResult {
+        public final int addedEquipment;
+        public final int addedSets;
+        public final int totalSetsInDb;
+        public final long elapsedMs;
+
+        public BulkSeedResult(int addedEquipment, int addedSets, int totalSetsInDb, long elapsedMs) {
+            this.addedEquipment = addedEquipment;
+            this.addedSets = addedSets;
+            this.totalSetsInDb = totalSetsInDb;
+            this.elapsedMs = elapsedMs;
+        }
+    }
+
+    public interface OnBulkSeedCallback {
+        void onSuccess(BulkSeedResult result);
+
+        void onError(String message);
     }
 
     private static final Locale RU_LOCALE = new Locale("ru", "RU");
@@ -201,6 +226,73 @@ public class WorkoutRepository {
             );
             if (callback != null) {
                 mainHandler.post(() -> callback.onDone(result));
+            }
+        });
+    }
+
+    /**
+     * Массовая генерация > 10 000 тестовых записей внутри одной SQLite-транзакции
+     * для наглядной проверки скорости индексов, поиска, аналитики и автоочистки.
+     */
+    public void seedBulkTestData(int setsCount, OnBulkSeedCallback callback) {
+        executor.execute(() -> {
+            long startNs = System.nanoTime();
+            try {
+                final int[] addedEquipmentHolder = {0};
+                final int[] totalSetsHolder = {0};
+
+                database.runInTransaction(() -> {
+                    long nowMs = System.currentTimeMillis();
+                    List<Equipment> existing = equipmentDao.getAllSync();
+                    List<Integer> equipmentIds = new ArrayList<>();
+                    Set<String> existingNames = new HashSet<>();
+
+                    if (existing != null) {
+                        for (Equipment eq : existing) {
+                            equipmentIds.add(eq.id);
+                            if (eq.name != null) {
+                                existingNames.add(eq.name.trim().toLowerCase(RU_LOCALE));
+                            }
+                        }
+                    }
+
+                    long offsetDay = 1;
+                    for (TestDataGenerator.EquipmentTemplate tpl : TestDataGenerator.getDefaultEquipmentTemplates()) {
+                        String key = tpl.name.trim().toLowerCase(RU_LOCALE);
+                        if (!existingNames.contains(key)) {
+                            long createdAt = nowMs - (offsetDay++) * TimeUnit.HOURS.toMillis(6);
+                            long newId = equipmentDao.insert(TestDataGenerator.toEquipment(tpl, createdAt));
+                            equipmentIds.add((int) newId);
+                            existingNames.add(key);
+                            addedEquipmentHolder[0]++;
+                        }
+                    }
+
+                    List<WorkoutSet> generatedSets = TestDataGenerator.generateSets(equipmentIds, setsCount, nowMs);
+                    final int batchSize = 1000;
+                    for (int i = 0; i < generatedSets.size(); i += batchSize) {
+                        int end = Math.min(i + batchSize, generatedSets.size());
+                        workoutSetDao.insertAll(generatedSets.subList(i, end));
+                    }
+
+                    totalSetsHolder[0] = workoutSetDao.countAllSync();
+                });
+
+                long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNs);
+                BulkSeedResult result = new BulkSeedResult(
+                        addedEquipmentHolder[0],
+                        setsCount,
+                        totalSetsHolder[0],
+                        elapsedMs
+                );
+                if (callback != null) {
+                    mainHandler.post(() -> callback.onSuccess(result));
+                }
+            } catch (Exception e) {
+                if (callback != null) {
+                    String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                    mainHandler.post(() -> callback.onError(msg));
+                }
             }
         });
     }

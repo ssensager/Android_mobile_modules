@@ -34,6 +34,9 @@ public interface EquipmentDao {
     @Query("SELECT * FROM equipment WHERE id = :id LIMIT 1")
     Equipment getByIdSync(int id);
 
+    @Query("SELECT * FROM equipment ORDER BY id ASC")
+    List<Equipment> getAllSync();
+
     /**
      * Комбинированный запрос для главного экрана:
      * LEFT JOIN с подзапросами сразу возвращает личный рекорд и последний подход,

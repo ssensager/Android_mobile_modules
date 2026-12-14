@@ -103,4 +103,13 @@
     <string name="csv_share_chooser">Поделиться историей тренировок (CSV)</string>
     <string name="csv_export_empty">История пуста — нечего выгружать в CSV.</string>
     <string name="csv_export_error">Не удалось сформировать CSV: %1$s</string>
+
+    <!-- Нагрузочное тестирование (> 10 000 записей) -->
+    <string name="btn_load_test_data">Загрузить 10 500 тестовых записей</string>
+    <string name="btn_load_test_data_loading">Загрузка 10 500 записей…</string>
+    <string name="test_data_confirm_title">Загрузить тестовые данные?</string>
+    <string name="test_data_confirm_message">В базу будет добавлено 10 500 тестовых подходов за последние 180 дней (и недостающие тренажёры по всем группам мышц) для проверки скорости поиска, аналитики и автоочистки.</string>
+    <string name="btn_load_confirm">Загрузить</string>
+    <string name="test_data_done_toast">Загружено %1$d подходов за %2$d мс (всего в БД: %3$d)</string>
+    <string name="test_data_error_toast">Не удалось загрузить тестовые данные: %1$s</string>
 </resources>

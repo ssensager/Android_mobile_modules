@@ -22,6 +22,9 @@ public interface WorkoutSetDao {
     @Insert
     long insert(WorkoutSet workoutSet);
 
+    @Insert
+    void insertAll(List<WorkoutSet> workoutSets);
+
     @Delete
     void delete(WorkoutSet workoutSet);
 
@@ -80,6 +83,9 @@ public interface WorkoutSetDao {
 
     @Query("SELECT COUNT(*) FROM workout_sets WHERE dateMs < :thresholdMs")
     int countOlderThanSync(long thresholdMs);
+
+    @Query("SELECT COUNT(*) FROM workout_sets")
+    int countAllSync();
 
     @Query("DELETE FROM workout_sets WHERE dateMs < :thresholdMs")
     int deleteOlderThan(long thresholdMs);
