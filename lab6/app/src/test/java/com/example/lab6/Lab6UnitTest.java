@@ -1,14 +1,17 @@
 package com.example.lab6;
 
+import com.example.lab6.data.entity.WorkoutSet;
 import com.example.lab6.data.projection.WorkoutSetWithEquipmentName;
 import com.example.lab6.util.CsvExporter;
 import com.example.lab6.util.DateUtils;
 import com.example.lab6.util.PrDetector;
+import com.example.lab6.util.TestDataGenerator;
 
 import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
@@ -20,8 +23,7 @@ import static org.junit.Assert.assertTrue;
  * формирование CSV-файла и расчёт границы дат для автоочистки.
  */
 public class Lab6UnitTest {
-    @Test
-    public void weeksStartMondayAcrossNewYear() {
+    @Test public void weeksStartMondayAcrossYear() {
         java.util.Calendar sunday = new java.util.GregorianCalendar(2026, 0, 4, 12, 0);
         assertEquals("2025-12-29", DateUtils.weekKeys(sunday.getTimeInMillis()).get(6));
         sunday.add(java.util.Calendar.DATE, 1);
@@ -99,5 +101,37 @@ public class Lab6UnitTest {
         assertEquals("850", DateUtils.formatCompactVolume(850f));
         assertEquals("2.4т", DateUtils.formatCompactVolume(2400f));
         assertEquals("24.11", DateUtils.formatDayShort("2026-11-24"));
+    }
+
+    @Test
+    public void testDataGenerator_createsMoreThanTenThousandValidSets() {
+        long nowMs = System.currentTimeMillis();
+        List<Integer> eqIds = Arrays.asList(1, 2, 3, 4, 5, 6);
+        List<WorkoutSet> sets = TestDataGenerator.generateSets(
+                eqIds,
+                TestDataGenerator.DEFAULT_TEST_SETS_COUNT,
+                nowMs
+        );
+
+        assertTrue("Должно быть больше 10 000 записей", sets.size() > 10_000);
+        assertEquals(TestDataGenerator.DEFAULT_TEST_SETS_COUNT, sets.size());
+
+        long startOfToday = DateUtils.getStartOfTodayMs();
+        long cutoff30Days = DateUtils.calculateCutoffMs(nowMs, 30);
+        int todayCount = 0;
+        int oldCount = 0;
+        for (WorkoutSet set : sets) {
+            assertTrue(set.weightKg > 0f);
+            assertTrue(set.reps > 0);
+            assertTrue(eqIds.contains(set.equipmentId));
+            if (set.dateMs >= startOfToday) {
+                todayCount++;
+            }
+            if (set.dateMs < cutoff30Days) {
+                oldCount++;
+            }
+        }
+        assertTrue("Должны быть подходы за сегодня для сводки", todayCount > 0);
+        assertTrue("Должны быть старые подходы старше 30 дней для проверки автоочистки", oldCount > 1000);
     }
 }

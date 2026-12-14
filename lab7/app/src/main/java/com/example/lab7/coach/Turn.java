@@ -9,6 +9,8 @@ public class Turn {
     public String question;
     public String answer;
     public long createdAt;
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    public boolean offline;
 
     public Turn(String question, String answer, long createdAt) {
         this.question = question;

@@ -26,6 +26,17 @@ public class ServiceTest {
         }
     }
 
+    @Test public void offlineSummaryIsBasedOnlyOnAvailableDays() {
+        var day = new com.example.lab7.data.projection.DailyVolumePoint("2026-03-05", 320, 4);
+        String empty = CoachModel.localAnswer("Таймаут.", Collections.emptyList());
+        assertTrue(empty.contains("нет подходов"));
+        String one = CoachModel.localAnswer("Таймаут.", Collections.singletonList(day));
+        assertTrue(one.contains("320 кг · подходов 4"));
+        assertFalse(one.contains("Изменение"));
+        var prior = new com.example.lab7.data.projection.DailyVolumePoint("2026-03-02", 500, 5);
+        assertTrue(CoachModel.localAnswer("Таймаут.", java.util.Arrays.asList(day, prior)).contains("-180 кг"));
+    }
+
     @Test public void volumeChangeIsLatestMinusPrevious() {
         var newer = new com.example.lab7.data.projection.DailyVolumePoint("2026-01-03", 240, 1);
         var older = new com.example.lab7.data.projection.DailyVolumePoint("2026-01-01", 200, 1);

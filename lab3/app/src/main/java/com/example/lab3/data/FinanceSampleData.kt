@@ -23,7 +23,8 @@ enum class ThemeMode(val title: String) {
 
 // Три состояния главного экрана: загрузка, пустой список и заполненные данные
 sealed interface FinanceUiState {
-    data object Loading : FinanceUiState
+    data class Loading(val slow: Boolean = false) : FinanceUiState
+    data object Offline : FinanceUiState
     data object Empty : FinanceUiState
     data class Content(
         val totalBalance: Int,

@@ -1,6 +1,10 @@
 package com.example.lab3
 
 import android.os.Bundle
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -40,17 +44,43 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        val startedAt = android.os.SystemClock.elapsedRealtime()
         val themePrefs = ThemePreferences(this)
 
         setContent {
             val windowSizeClass = calculateWindowSizeClass(this)
             var themeMode by remember { mutableStateOf(themePrefs.loadThemeMode()) }
             var dynamicColor by remember { mutableStateOf(themePrefs.loadDynamicColor()) }
-            var stateTab by rememberSaveable { mutableStateOf("content") }
+            var stateTab by rememberSaveable { mutableStateOf("startup") }
+            // Локальные данные из ТЗ. Задержка позволяет показать этапы загрузки без сервера.
+            LaunchedEffect(stateTab) {
+                val network = getSystemService(ConnectivityManager::class.java)
+                fun connected() = network.getNetworkCapabilities(network.activeNetwork)
+                    ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+
+                when (stateTab) {
+                    "startup", "retry", "loading" -> {
+                        val slowLaunch = stateTab == "startup" &&
+                            android.os.SystemClock.elapsedRealtime() - startedAt > 2500
+                        delay(1400)
+                        stateTab = when {
+                            network.activeNetwork == null -> "offline"
+                            !connected() || slowLaunch || stateTab == "loading" -> "slow"
+                            else -> "content"
+                        }
+                    }
+                    "slow" -> {
+                        delay(4500)
+                        stateTab = if (connected()) "content" else "offline"
+                    }
+                }
+            }
             var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
             val selectedTx = FinanceSampleData.sampleContent.transactions.find { it.id == selectedId }
             val uiState = when (stateTab) {
-                "loading" -> FinanceUiState.Loading
+                "startup", "retry", "loading" -> FinanceUiState.Loading()
+                "slow" -> FinanceUiState.Loading(slow = true)
+                "offline" -> FinanceUiState.Offline
                 "empty" -> FinanceUiState.Empty
                 else -> FinanceSampleData.sampleContent
             }

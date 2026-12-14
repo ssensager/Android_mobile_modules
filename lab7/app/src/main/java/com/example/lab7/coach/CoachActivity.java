@@ -74,8 +74,9 @@ public class CoachActivity extends AppCompatActivity {
         });
         model.loading.observe(this, busy -> {
             render();
+            chat.notifyItemRangeChanged(1, chat.rows.size());
             if (!busy && model.pending != null && "".equals(model.error.getValue())) {
-                question.setText("");
+                if (question.getText().toString().trim().equals(model.pending)) question.setText("");
                 model.pending = null;
             }
         });
@@ -132,11 +133,17 @@ public class CoachActivity extends AppCompatActivity {
             } else {
                 Turn turn = rows.get(position - 1);
                 bubble(box, "Вы", turn.question, true);
-                bubble(box, "ИИ-тренер", turn.answer, false);
+                bubble(box, turn.offline ? "Дневник · без ИИ" : "ИИ-тренер", turn.answer, false);
                 MaterialButton plan = new MaterialButton(CoachActivity.this, null,
                         com.google.android.material.R.attr.materialButtonOutlinedStyle);
-                plan.setText("В календарь с рекомендацией");
-                plan.setOnClickListener(v -> Planner.show(CoachActivity.this, turn.answer));
+                if (turn.offline) {
+                    plan.setText("Повторить запрос к модели");
+                    plan.setEnabled(!Boolean.TRUE.equals(model.loading.getValue()));
+                    plan.setOnClickListener(v -> model.retry(turn));
+                } else {
+                    plan.setText("В календарь с рекомендацией");
+                    plan.setOnClickListener(v -> Planner.show(CoachActivity.this, turn.answer));
+                }
                 box.addView(plan);
             }
         }

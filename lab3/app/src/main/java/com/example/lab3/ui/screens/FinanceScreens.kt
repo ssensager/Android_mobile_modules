@@ -160,8 +160,33 @@ fun FinanceOverviewScreen(
                 modifier = Modifier.fillMaxSize()
             ) { state ->
                 when (state) {
-                    FinanceUiState.Loading -> {
-                        FinanceLoadingSkeleton(modifier = Modifier.padding(16.dp))
+                    is FinanceUiState.Loading -> {
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                            Text(if (state.slow) "Загрузка занимает больше времени" else "Загружаем счета и операции…",
+                                style = MaterialTheme.typography.titleMedium)
+                            if (state.slow) {
+                                Text("Можно подождать или открыть данные на устройстве.")
+                                androidx.compose.material3.OutlinedButton(onClick = { onSelectStateTab("content") }) {
+                                    Text("Открыть локальные данные")
+                                }
+                            }
+                            FinanceLoadingSkeleton()
+                        }
+                    }
+                    FinanceUiState.Offline -> {
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Нет подключения к интернету", style = MaterialTheme.typography.headlineSmall)
+                            Text("Проверьте Wi-Fi или мобильную сеть. Данные на устройстве доступны без подключения.")
+                            androidx.compose.material3.Button(onClick = { onSelectStateTab("retry") }) {
+                                Text("Повторить")
+                            }
+                            androidx.compose.material3.OutlinedButton(onClick = { onSelectStateTab("content") }) {
+                                Text("Открыть локальные данные")
+                            }
+                        }
                     }
                     FinanceUiState.Empty -> {
                         Box(
@@ -207,12 +232,17 @@ private fun StateSwitcherRow(
         FilterChip(
             selected = currentState is FinanceUiState.Content,
             onClick = { onSelect("content") },
-            label = { Text("Наполнено") }
+            label = { Text("Обзор") }
         )
         FilterChip(
             selected = currentState is FinanceUiState.Loading,
             onClick = { onSelect("loading") },
             label = { Text("Загрузка") }
+        )
+        FilterChip(
+            selected = currentState is FinanceUiState.Offline,
+            onClick = { onSelect("offline") },
+            label = { Text("Без сети") }
         )
         FilterChip(
             selected = currentState is FinanceUiState.Empty,

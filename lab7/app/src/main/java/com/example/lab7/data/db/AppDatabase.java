@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  * При первом создании базы сразу наполняю её реалистичной историей тренировок,
  * чтобы графики, рекорды, поиск, фильтры и автоочистка работали сразу после установки.
  */
-@Database(entities = {Equipment.class, WorkoutSet.class, Turn.class}, version = 1, exportSchema = false)
+@Database(entities = {Equipment.class, WorkoutSet.class, Turn.class}, version = 2, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase instance;
@@ -43,6 +43,11 @@ public abstract class AppDatabase extends RoomDatabase {
                                     AppDatabase.class,
                                     "progress_zal.db"
                             )
+                            .addMigrations(new androidx.room.migration.Migration(1, 2) {
+                                @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+                                    db.execSQL("ALTER TABLE dialog ADD COLUMN offline INTEGER NOT NULL DEFAULT 0");
+                                }
+                            })
                             .addCallback(new SeedCallback())
                             .build();
                 }

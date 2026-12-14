@@ -28,14 +28,15 @@ public interface WorkoutSetDao {
     @Query("SELECT * FROM workout_sets WHERE equipmentId = :equipmentId ORDER BY dateMs DESC, id DESC")
     LiveData<List<WorkoutSet>> getSetsForEquipment(int equipmentId);
 
-    /**
-     * Синхронно читаю текущий рекорд по тренажёру перед добавлением нового подхода.
-     * Вызываю строго в фоновом потоке.
-     */
-    @Query("SELECT date(dateMs / 1000, 'unixepoch','localtime') AS dayKey, " +
+    String LAST_DAYS = "SELECT date(dateMs / 1000, 'unixepoch','localtime') AS dayKey, " +
             "SUM(weightKg * reps) AS totalVolume, COUNT(*) AS setsCount FROM workout_sets " +
-            "GROUP BY dayKey ORDER BY dayKey DESC LIMIT 2")
+            "GROUP BY dayKey ORDER BY dayKey DESC LIMIT 2";
+
+    @Query(LAST_DAYS)
     LiveData<List<DailyVolumePoint>> lastTrainingDays();
+
+    @Query(LAST_DAYS)
+    List<DailyVolumePoint> lastTrainingDaysSync();
 
     @Query("SELECT ws.*, e.name AS equipmentName, e.muscleGroup AS muscleGroup FROM workout_sets ws " +
             "JOIN equipment e ON e.id = ws.equipmentId ORDER BY ws.dateMs DESC, ws.id DESC LIMIT 16")

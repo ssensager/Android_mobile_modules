@@ -62,14 +62,23 @@ public class CoachModel extends AndroidViewModel {
     }
 
     void send(String text) {
+        send(text, 0);
+    }
+
+    void retry(Turn turn) {
+        send(turn.question, turn.id);
+    }
+
+    private void send(String text, long replaceId) {
         String question = text.trim();
         if (question.isEmpty() || Boolean.TRUE.equals(loading.getValue())) return;
-        final String facts = summary(days.getValue());
+
         pending = question;
         error.setValue("");
         loading.setValue(true);
         io.execute(() -> {
             try {
+                String facts = summary(db.workoutSetDao().lastTrainingDaysSync());
                 List<CoachApi.Message> messages = new ArrayList<>();
                 messages.add(new CoachApi.Message("system", SYSTEM));
                 List<Turn> recent = db.dialog().recent();
@@ -96,7 +105,7 @@ public class CoachModel extends AndroidViewModel {
                     @Override public void onResponse(Call<CoachApi.Reply> call, Response<CoachApi.Reply> r) {
                         if (closed) return;
                         if (!r.isSuccessful()) {
-                            fail(switch (r.code()) {
+                            fallback(question, replaceId, switch (r.code()) {
                                 case 401, 403 -> "Сервис отклонил ключ доступа. Проверьте настройки подключения.";
                                 case 429 -> "Лимит запросов исчерпан. Попробуйте позже.";
                                 case 404 -> "Проверьте адрес сервиса и имя модели.";
@@ -106,27 +115,49 @@ public class CoachModel extends AndroidViewModel {
                         }
                         String answer = r.body() == null ? "" : r.body().answer();
                         if (answer.isEmpty()) {
-                            fail("Ответ оказался пустым. Попробуйте ещё раз.");
+                            fallback(question, replaceId, "Сервис прислал пустой ответ.");
                             return;
                         }
-                        io.execute(() -> {
-                            try {
-                                db.dialog().insert(new Turn(question, answer, System.currentTimeMillis()));
-                                loading.postValue(false);
-                            } catch (RuntimeException e) {
-                                fail("Не удалось сохранить ответ. Проверьте свободное место.");
-                            }
-                        });
+                        save(question, replaceId, answer, false);
                     }
                     @Override public void onFailure(Call<CoachApi.Reply> call, Throwable t) {
-                        if (!closed) fail(t instanceof InterruptedIOException ? "Тренер не успел ответить. Повторите запрос."
+                        if (!closed) fallback(question, replaceId, t instanceof InterruptedIOException ? "Тренер не успел ответить. Повторите запрос."
                                 : t instanceof java.io.EOFException || !(t instanceof IOException)
                                 ? "Не удалось прочитать ответ сервиса."
-                                : "Нет связи с тренером. Проверьте сеть и доступность сервера.");
+                                : "Проверьте сеть и доступность сервера.");
                     }
                 });
             } catch (RuntimeException e) {
-                fail("Не удалось подготовить запрос. Проверьте настройки сервиса.");
+                fallback(question, replaceId, "Проверьте настройки сервиса.");
+            }
+        });
+    }
+
+    static String localAnswer(String reason, List<DailyVolumePoint> stats) {
+        String title = "Сейчас нет подключения к модели. " + reason;
+        if (stats.isEmpty()) return title + "\n\nВ дневнике пока нет подходов. Добавьте первый, чтобы увидеть статистику.";
+        return title + "\n\nПоследние занятия · объём и подходы\n" + summary(stats);
+    }
+
+    private void fallback(String question, long replaceId, String reason) {
+        save(question, replaceId, reason, true);
+    }
+
+    private void save(String question, long replaceId, String text, boolean offline) {
+        if (closed) return;
+        io.execute(() -> {
+            try {
+                String answer = offline ? localAnswer(text, db.workoutSetDao().lastTrainingDaysSync()) : text;
+                Turn turn = new Turn(question, answer, System.currentTimeMillis());
+                turn.offline = offline;
+                if (replaceId == 0) db.dialog().insert(turn);
+                else {
+                    turn.id = replaceId;
+                    db.dialog().update(turn);
+                }
+                loading.postValue(false);
+            } catch (RuntimeException e) {
+                fail("Не удалось сохранить ответ. Проверьте свободное место.");
             }
         });
     }

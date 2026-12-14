@@ -14,6 +14,7 @@ import com.example.lab6.data.projection.EquipmentWithMaxSet;
 import com.example.lab6.data.projection.WorkoutSetWithEquipmentName;
 import com.example.lab6.data.repository.WorkoutRepository;
 import com.example.lab6.util.DateUtils;
+import com.example.lab6.util.TestDataGenerator;
 
 import java.util.List;
 
@@ -32,8 +33,25 @@ public class MainViewModel extends AndroidViewModel {
 
     private final MediatorLiveData<List<EquipmentWithMaxSet>> equipmentList = new MediatorLiveData<>();
     private final MutableLiveData<String> prBannerMessage = new MutableLiveData<>(null);
+    private final MutableLiveData<Boolean> seedingTestData = new MutableLiveData<>(false);
 
     private LiveData<List<EquipmentWithMaxSet>> currentListSource;
+    long from = 0, until = Long.MAX_VALUE;
+    float minKg;
+    int minReps;
+
+    void filter(long start, long end, float kg, int reps) {
+        from = start;
+        until = end;
+        minKg = kg;
+        minReps = reps;
+        reloadEquipmentSource();
+    }
+
+    LiveData<List<WorkoutSetWithEquipmentName>> records(long start, long end) {
+        return repository.records(start, end);
+    }
+
     private String currentQuery = "";
     private String currentMuscleGroup = "";
 
@@ -71,6 +89,10 @@ public class MainViewModel extends AndroidViewModel {
         return prBannerMessage;
     }
 
+    public LiveData<Boolean> isSeedingTestData() {
+        return seedingTestData;
+    }
+
     public String getCurrentQuery() {
         return currentQuery;
     }
@@ -80,7 +102,7 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     public boolean hasActiveFilters() {
-        return !currentQuery.isEmpty() || !currentMuscleGroup.isEmpty();
+        return from != 0 || until != Long.MAX_VALUE || minKg > 0 || minReps > 0 || !currentQuery.isEmpty() || !currentMuscleGroup.isEmpty();
     }
 
     public void setSearchQuery(String query) {
@@ -102,9 +124,13 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     public void resetFilters() {
-        if (currentQuery.isEmpty() && currentMuscleGroup.isEmpty()) {
+        if (!hasActiveFilters()) {
             return;
         }
+        from = 0;
+        until = Long.MAX_VALUE;
+        minKg = 0;
+        minReps = 0;
         currentQuery = "";
         currentMuscleGroup = "";
         reloadEquipmentSource();
@@ -114,7 +140,7 @@ public class MainViewModel extends AndroidViewModel {
         if (currentListSource != null) {
             equipmentList.removeSource(currentListSource);
         }
-        currentListSource = repository.searchEquipmentWithStats(currentQuery, currentMuscleGroup);
+        currentListSource = repository.searchEquipmentWithStats(currentQuery, currentMuscleGroup, from, until, minKg, minReps);
         equipmentList.addSource(currentListSource, equipmentList::setValue);
     }
 
@@ -166,5 +192,29 @@ public class MainViewModel extends AndroidViewModel {
 
     public void runManualCleanup(int retentionDays, WorkoutRepository.OnCleanupDoneCallback callback) {
         repository.runCleanupNow(retentionDays, callback);
+    }
+
+    public void seedBulkTestData(WorkoutRepository.OnBulkSeedCallback callback) {
+        if (Boolean.TRUE.equals(seedingTestData.getValue())) {
+            return;
+        }
+        seedingTestData.setValue(true);
+        repository.seedBulkTestData(TestDataGenerator.DEFAULT_TEST_SETS_COUNT, new WorkoutRepository.OnBulkSeedCallback() {
+            @Override
+            public void onSuccess(WorkoutRepository.BulkSeedResult result) {
+                seedingTestData.setValue(false);
+                if (callback != null) {
+                    callback.onSuccess(result);
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                seedingTestData.setValue(false);
+                if (callback != null) {
+                    callback.onError(message);
+                }
+            }
+        });
     }
 }
