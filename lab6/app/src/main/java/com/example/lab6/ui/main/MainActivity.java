@@ -106,6 +106,7 @@ public class MainActivity extends AppCompatActivity {
         setupToolbar();
         setupRecyclerView();
         setupSearchAndFilters();
+        advanced = new AdvancedSearch(this, viewModel);
         observeViewModel();
     }
 
@@ -246,6 +247,7 @@ public class MainActivity extends AppCompatActivity {
             }
             int checkedId = checkedIds.get(0);
             viewModel.setMuscleGroup(resolveMuscleGroupByChipId(checkedId));
+            if (advanced != null) advanced.showGroup();
         });
 
         btnResetFilters.setOnClickListener(v -> {
@@ -255,6 +257,7 @@ public class MainActivity extends AppCompatActivity {
             etSearch.setText("");
             chipGroupMuscles.check(R.id.chipAll);
             viewModel.resetFilters();
+            advanced.update();
         });
     }
 
@@ -266,6 +269,8 @@ public class MainActivity extends AppCompatActivity {
         if (chipId == R.id.chipArms) return getString(R.string.group_arms);
         return "";
     }
+
+    private AdvancedSearch advanced;
 
     private void observeViewModel() {
         viewModel.getTodaySetsCount().observe(this, count -> {

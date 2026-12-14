@@ -95,19 +95,25 @@ public class WorkoutRepository {
      * Комбинированный поиск по названию и фильтрация по группе мышц на стороне SQL.
      * Подставляю % в параметры и передаю варианты регистра, чтобы кириллический LIKE работал надёжно.
      */
-    public LiveData<List<EquipmentWithMaxSet>> searchEquipmentWithStats(String rawQuery, String muscleGroup) {
+    public LiveData<List<WorkoutSetWithEquipmentName>> records(long since, long until) {
+        return equipmentDao.records(since, until);
+    }
+
+    public LiveData<List<EquipmentWithMaxSet>> searchEquipmentWithStats(String rawQuery, String muscleGroup,
+            long start, long end, float kg, int reps) {
         String safeGroup = muscleGroup == null ? "" : muscleGroup.trim();
         String trimmed = rawQuery == null ? "" : rawQuery.trim();
         if (trimmed.isEmpty()) {
-            return equipmentDao.searchEquipmentWithStats(safeGroup, "", "", "");
+            return equipmentDao.searchEquipmentWithStats(safeGroup, "", "", "", start, end, kg, reps);
         }
+        trimmed = trimmed.replace("!", "!!").replace("%", "!%").replace("_", "!_");
         String lower = trimmed.toLowerCase(RU_LOCALE);
         String cap = lower.substring(0, 1).toUpperCase(RU_LOCALE) + lower.substring(1);
         return equipmentDao.searchEquipmentWithStats(
                 safeGroup,
                 "%" + trimmed + "%",
                 "%" + lower + "%",
-                "%" + cap + "%"
+                "%" + cap + "%", start, end, kg, reps
         );
     }
 
@@ -131,8 +137,8 @@ public class WorkoutRepository {
         return workoutSetDao.getBestOverallRecord();
     }
 
-    public LiveData<List<DailyVolumePoint>> getLast7DaysVolume() {
-        return workoutSetDao.getDailyVolumeSince(DateUtils.getDaysAgoStartMs(6));
+    public LiveData<List<DailyVolumePoint>> getWeeklyVolume() {
+        return workoutSetDao.getWeeklyVolumeSince(DateUtils.getDaysAgoStartMs(48));
     }
 
     public void addEquipment(String name, String muscleGroup, String notes) {

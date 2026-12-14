@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * DAO для подходов и аналитики тренировок.
- * Все агрегаты (COUNT, SUM, MAX), группировка по дням и удаление старых записей выполняются в SQL.
+ * Все агрегаты (COUNT, SUM, MAX), группировка по неделям и удаление старых записей выполняются в SQL.
  */
 @Dao
 public interface WorkoutSetDao {
@@ -51,7 +51,7 @@ public interface WorkoutSetDao {
             "e.name AS equipmentName, e.muscleGroup AS muscleGroup " +
             "FROM workout_sets ws " +
             "INNER JOIN equipment e ON e.id = ws.equipmentId " +
-            "ORDER BY ws.weightKg DESC, ws.reps DESC, ws.dateMs DESC " +
+            "ORDER BY ws.weightKg DESC, ws.reps DESC, ws.dateMs DESC, ws.id DESC " +
             "LIMIT 1")
     LiveData<WorkoutSetWithEquipmentName> getBestOverallRecord();
 
@@ -67,16 +67,16 @@ public interface WorkoutSetDao {
     List<WorkoutSetWithEquipmentName> getAllSetsWithEquipmentNameSync();
 
     /**
-     * Считаю суммарный тоннаж по дням за выбранный период прямо в SQLite через GROUP BY.
+     * Считаю суммарный тоннаж по неделям за выбранный период прямо в SQLite через GROUP BY.
      */
-    @Query("SELECT strftime('%Y-%m-%d', dateMs / 1000, 'unixepoch', 'localtime') AS dayKey, " +
+    @Query("SELECT strftime('%Y-%m-%d', dateMs / 1000, 'unixepoch', 'localtime', '-6 days', 'weekday 1') AS dayKey, " +
             "COALESCE(SUM(weightKg * reps), 0) AS totalVolume, " +
             "COUNT(*) AS setsCount " +
             "FROM workout_sets " +
             "WHERE dateMs >= :fromMs " +
             "GROUP BY dayKey " +
             "ORDER BY dayKey ASC")
-    LiveData<List<DailyVolumePoint>> getDailyVolumeSince(long fromMs);
+    LiveData<List<DailyVolumePoint>> getWeeklyVolumeSince(long fromMs);
 
     @Query("SELECT COUNT(*) FROM workout_sets WHERE dateMs < :thresholdMs")
     LiveData<Integer> countOlderThan(long thresholdMs);

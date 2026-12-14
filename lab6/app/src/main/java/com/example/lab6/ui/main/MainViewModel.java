@@ -36,6 +36,22 @@ public class MainViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> seedingTestData = new MutableLiveData<>(false);
 
     private LiveData<List<EquipmentWithMaxSet>> currentListSource;
+    long from = 0, until = Long.MAX_VALUE;
+    float minKg;
+    int minReps;
+
+    void filter(long start, long end, float kg, int reps) {
+        from = start;
+        until = end;
+        minKg = kg;
+        minReps = reps;
+        reloadEquipmentSource();
+    }
+
+    LiveData<List<WorkoutSetWithEquipmentName>> records(long start, long end) {
+        return repository.records(start, end);
+    }
+
     private String currentQuery = "";
     private String currentMuscleGroup = "";
 
@@ -45,7 +61,7 @@ public class MainViewModel extends AndroidViewModel {
         todaySetsCount = repository.getTodaySetsCount();
         todayVolumeKg = repository.getTodayVolumeKg();
         bestOverallRecord = repository.getBestOverallRecord();
-        weeklyVolume = repository.getLast7DaysVolume();
+        weeklyVolume = repository.getWeeklyVolume();
         reloadEquipmentSource();
     }
 
@@ -86,7 +102,7 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     public boolean hasActiveFilters() {
-        return !currentQuery.isEmpty() || !currentMuscleGroup.isEmpty();
+        return from != 0 || until != Long.MAX_VALUE || minKg > 0 || minReps > 0 || !currentQuery.isEmpty() || !currentMuscleGroup.isEmpty();
     }
 
     public void setSearchQuery(String query) {
@@ -108,9 +124,13 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     public void resetFilters() {
-        if (currentQuery.isEmpty() && currentMuscleGroup.isEmpty()) {
+        if (!hasActiveFilters()) {
             return;
         }
+        from = 0;
+        until = Long.MAX_VALUE;
+        minKg = 0;
+        minReps = 0;
         currentQuery = "";
         currentMuscleGroup = "";
         reloadEquipmentSource();
@@ -120,7 +140,7 @@ public class MainViewModel extends AndroidViewModel {
         if (currentListSource != null) {
             equipmentList.removeSource(currentListSource);
         }
-        currentListSource = repository.searchEquipmentWithStats(currentQuery, currentMuscleGroup);
+        currentListSource = repository.searchEquipmentWithStats(currentQuery, currentMuscleGroup, from, until, minKg, minReps);
         equipmentList.addSource(currentListSource, equipmentList::setValue);
     }
 

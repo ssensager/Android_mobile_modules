@@ -9,8 +9,8 @@
     <string name="kpi_best_record">Лучший рекорд</string>
     <string name="kpi_volume_value">%1$s кг</string>
     <string name="kpi_record_empty">—</string>
-    <string name="chart_title">Динамика объёма за 7 дней (кг)</string>
-    <string name="chart_empty_message">Пока нет подходов за последние 7 дней</string>
+    <string name="chart_title">Динамика объёма за 7 недель (кг) · с пн</string>
+    <string name="chart_empty_message">Пока нет подходов за последние 7 недель</string>
 
     <!-- Поиск и фильтры -->
     <string name="search_hint">Поиск тренажёра по названию…</string>
@@ -78,7 +78,7 @@
 
     <!-- Автоочистка -->
     <string name="cleanup_dialog_title">Настройки автоочистки</string>
-    <string name="cleanup_dialog_subtitle">Устаревшие подходы и неиспользуемые фото очищаются по расписанию раз в сутки.</string>
+    <string name="cleanup_dialog_subtitle">Устаревшие подходы и неиспользуемые фото удаляются при следующей ежедневной проверке после предупреждения. Увеличьте срок, чтобы сохранить историю.</string>
     <string name="cleanup_retention_label">Срок хранения истории</string>
     <string name="cleanup_option_7">7 дней</string>
     <string name="cleanup_option_30">30 дней</string>

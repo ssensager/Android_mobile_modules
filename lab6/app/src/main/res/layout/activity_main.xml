@@ -243,6 +243,16 @@
                             android:layout_height="116dp"
                             android:layout_marginTop="4dp" />
 
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+                            <LinearLayout
+                                android:id="@+id/recordsStrip"
+                                android:orientation="horizontal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"/>
+                        </HorizontalScrollView>
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnLoadTestData"
                             style="@style/Widget.Material3.Button.TonalButton"
@@ -291,6 +301,16 @@
                         android:minHeight="44dp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:id="@+id/advancedFilters"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"/>
+                </HorizontalScrollView>
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

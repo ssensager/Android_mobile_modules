@@ -23,6 +23,13 @@ import static org.junit.Assert.assertTrue;
  * формирование CSV-файла и расчёт границы дат для автоочистки.
  */
 public class Lab6UnitTest {
+    @Test public void weeksStartMondayAcrossYear() {
+        java.util.Calendar sunday = new java.util.GregorianCalendar(2026, 0, 4, 12, 0);
+        assertEquals("2025-12-29", DateUtils.weekKeys(sunday.getTimeInMillis()).get(6));
+        sunday.add(java.util.Calendar.DATE, 1);
+        assertEquals("2026-01-05", DateUtils.weekKeys(sunday.getTimeInMillis()).get(6));
+    }
+
 
     @Test
     public void prDetector_detectsHigherWeightAsNewRecord() {
