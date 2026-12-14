@@ -76,6 +76,7 @@ public class WorkoutRepository {
         if (trimmed.isEmpty()) {
             return equipmentDao.searchEquipmentWithStats(safeGroup, "", "", "");
         }
+        trimmed = trimmed.replace("!", "!!").replace("%", "!%").replace("_", "!_");
         String lower = trimmed.toLowerCase(RU_LOCALE);
         String cap = lower.substring(0, 1).toUpperCase(RU_LOCALE) + lower.substring(1);
         return equipmentDao.searchEquipmentWithStats(
@@ -106,8 +107,8 @@ public class WorkoutRepository {
         return workoutSetDao.getBestOverallRecord();
     }
 
-    public LiveData<List<DailyVolumePoint>> getLast7DaysVolume() {
-        return workoutSetDao.getDailyVolumeSince(DateUtils.getDaysAgoStartMs(6));
+    public LiveData<List<DailyVolumePoint>> getWeeklyVolume() {
+        return workoutSetDao.getWeeklyVolumeSince(DateUtils.getDaysAgoStartMs(48));
     }
 
     public void addEquipment(String name, String muscleGroup, String notes) {

@@ -43,7 +43,7 @@ public class MainViewModel extends AndroidViewModel {
         todaySetsCount = repository.getTodaySetsCount();
         todayVolumeKg = repository.getTodayVolumeKg();
         bestOverallRecord = repository.getBestOverallRecord();
-        weeklyVolume = repository.getLast7DaysVolume();
+        weeklyVolume = repository.getWeeklyVolume();
         reloadEquipmentSource();
     }
 

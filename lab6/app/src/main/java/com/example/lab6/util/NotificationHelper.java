@@ -26,6 +26,18 @@ public final class NotificationHelper {
     }
 
     public static void showCleanupNotification(Context context, int deletedSets, int deletedFiles, int retentionDays) {
+        send(context, context.getString(R.string.cleanup_notification_title),
+                context.getString(R.string.cleanup_notification_text, deletedSets, deletedFiles, retentionDays),
+                NOTIFICATION_ID);
+    }
+
+    public static void warn(Context context, int count, int days) {
+        send(context, "Предстоит очистка истории",
+                "Подходов старше " + days + " дн. к следующей проверке: " + count
+                + ". Чтобы сохранить их, увеличьте срок в настройках.", NOTIFICATION_ID + 1);
+    }
+
+    private static void send(Context context, String title, String text, int id) {
         Context appContext = context.getApplicationContext();
         ensureChannel(appContext);
 
@@ -36,22 +48,15 @@ public final class NotificationHelper {
             }
         }
 
-        String text = appContext.getString(
-                R.string.cleanup_notification_text,
-                deletedSets,
-                deletedFiles,
-                retentionDays
-        );
-
         NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_cleanup_notify)
-                .setContentTitle(appContext.getString(R.string.cleanup_notification_title))
+                .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true);
 
-        NotificationManagerCompat.from(appContext).notify(NOTIFICATION_ID, builder.build());
+        NotificationManagerCompat.from(appContext).notify(id, builder.build());
     }
 
     private static void ensureChannel(Context context) {

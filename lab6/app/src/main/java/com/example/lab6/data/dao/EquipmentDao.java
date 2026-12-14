@@ -60,7 +60,7 @@ public interface EquipmentDao {
             "    LIMIT 1" +
             ") " +
             "WHERE (:muscleGroup = '' OR e.muscleGroup = :muscleGroup) " +
-            "  AND (:query = '' OR e.name LIKE :query OR e.name LIKE :queryLower OR e.name LIKE :queryCap) " +
+            "  AND (:query = '' OR e.name LIKE :query ESCAPE '!' OR e.name LIKE :queryLower ESCAPE '!' OR e.name LIKE :queryCap ESCAPE '!') " +
             "ORDER BY e.createdAt DESC")
     LiveData<List<EquipmentWithMaxSet>> searchEquipmentWithStats(
             String muscleGroup,
@@ -78,6 +78,9 @@ public interface EquipmentDao {
             "  AND createdAt < :thresholdMs " +
             "  AND id NOT IN (SELECT DISTINCT equipmentId FROM workout_sets)")
     List<String> getExpiredUnusedPhotoPathsSync(long thresholdMs);
+
+    @Query("SELECT photoPath FROM equipment WHERE photoPath IS NOT NULL")
+    List<String> referencedPhotos();
 
     @Query("UPDATE equipment SET photoPath = NULL " +
             "WHERE photoPath IS NOT NULL AND photoPath != '' " +

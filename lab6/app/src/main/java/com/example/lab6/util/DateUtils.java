@@ -16,6 +16,19 @@ public final class DateUtils {
 
     private static final Locale RU_LOCALE = new Locale("ru", "RU");
 
+    public static List<String> weekKeys(long now) {
+        Calendar monday = Calendar.getInstance();
+        monday.setTimeInMillis(now);
+        monday.add(Calendar.DATE, -42 - (monday.get(Calendar.DAY_OF_WEEK) + 5) % 7);
+        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            result.add(fmt.format(monday.getTime()));
+            monday.add(Calendar.DATE, 7);
+        }
+        return result;
+    }
+
     private DateUtils() {
     }
 

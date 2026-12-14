@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Собственный график столбцов динамики тренировочного объёма за последние 7 дней.
+ * Собственный график столбцов динамики тренировочного объёма за последние 7 недель.
  * Все кисти, прямоугольники и массивы подписей создаю заранее, чтобы в onDraw не было аллокаций.
  */
 public class ProgressChartView extends View {
@@ -107,10 +107,10 @@ public class ProgressChartView extends View {
     }
 
     /**
-     * Обновляю данные за последние 7 дней и заранее форматирую все текстовые подписи вне onDraw.
+     * Обновляю данные за последние 7 недель и заранее форматирую все текстовые подписи вне onDraw.
      */
     public void setData(@Nullable List<DailyVolumePoint> points) {
-        List<String> keys = DateUtils.buildLast7DayKeys(System.currentTimeMillis());
+        List<String> keys = DateUtils.weekKeys(System.currentTimeMillis());
         Map<String, Float> volumeByDay = new HashMap<>();
         if (points != null) {
             for (DailyVolumePoint p : points) {
